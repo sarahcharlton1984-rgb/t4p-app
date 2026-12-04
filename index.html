@@ -300,6 +300,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .obbody{display:flex; flex-direction:column; gap:12px}
 .obbody .field{margin-top:0}
 .obbody input[type=text],.obbody input[type=email]{text-align:left; font-family:Inter,sans-serif; font-size:14px; padding:9px 11px}
+/* the rule above outranks ".money input", so the money boxes need their £ gap back */
+.obbody .money input[type=text]{padding-left:24px; font-family:"JetBrains Mono",monospace; font-size:13.5px; text-align:right}
 .obnav{display:flex; gap:10px; justify-content:flex-end; margin-top:22px}
 .obdots{display:flex; gap:6px; justify-content:center; margin-top:18px}
 .obdots i{width:6px; height:6px; border-radius:50%; background:var(--line); display:block}
@@ -586,6 +588,16 @@ window.dpCapture = function (r, profile) {
     while (i < el.value.length && n < digitsBefore){ if (/[0-9]/.test(el.value[i])) n++; i++; }
     try { el.setSelectionRange(i, i); } catch (e) {}
   }
+  /* A box showing "0" must empty when you click into it: typing 1250000 next to the 0 gave
+     12,500,000, ten times the real figure, with nothing on screen to say so (4 Dec 2026). */
+  document.addEventListener("focusin", function(e){
+    var t = e.target;
+    if (t && t.dataset && t.dataset.money && t.value.replace(/[^0-9]/g, "") === "0") t.value = "";
+  });
+  document.addEventListener("focusout", function(e){
+    var t = e.target;
+    if (t && t.dataset && t.dataset.money && t.value.trim() === "") t.value = "0";
+  });
   document.addEventListener("input", function(e){
     var t = e.target;
     if (t && t.dataset && t.dataset.money) regroup(t);
